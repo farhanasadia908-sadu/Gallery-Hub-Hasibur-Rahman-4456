@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GalleryHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3a8a 0%, #ec4899 50%, #1e3a8a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bubble-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            animation: fall linear infinite;
+            backdrop-filter: blur(2px);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .intro-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0d9488 30%, #14b8a6 60%, #0c4a6e 100%);
+            background-size: 400% 400%;
+            animation: waterWave 8s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            overflow: hidden;
+        }
+
+        .intro-page.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        @keyframes waterWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .water-ripple {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: rippleExpand 3s ease-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rippleExpand {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 600px;
+                height: 600px;
+                opacity: 0;
+            }
+        }
+
+        .rope-container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .street-lamp {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+        }
+
+        .lamp-post {
+            width: 12px;
+            height: 180px;
+            background: linear-gradient(90deg, #374151 0%, #6b7280 50%, #374151 100%);
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        .lamp-head {
+            position: relative;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+            border-radius: 10px 10px 5px 5px;
+            margin: 0 auto -5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .lamp-head::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            width: 40px;
+            height: 12px;
+            background: linear-gradient(90deg, #374151 0%, #6b7280 50%, #374151 100%);
+            border-radius: 3px;
+        }
+
+        .lamp-bulb {
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle, #fef3c7 0%, #fde68a 50%, #fcd34d 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(252, 211, 77, 0.8);
+            opacity: 0.3;
+            transition: all 0.3s ease;
+        }
+
+        .lamp-bulb.flash {
+            animation: bulbFlash 2s ease-out forwards;
+        }
+
+        @keyframes bulbFlash {
+            0% { opacity: 0.3; box-shadow: 0 0 20px rgba(252, 211, 77, 0.8); }
+            20% { opacity: 1; box-shadow: 0 0 80px rgba(252, 211, 77, 1), 0 0 150px rgba(251, 191, 36, 0.8); }
+            40% { opacity: 0.9; box-shadow: 0 0 70px rgba(252, 211, 77, 0.9); }
+            60% { opacity: 1; box-shadow: 0 0 80px rgba(252, 211, 77, 1); }
+            80% { opacity: 0.95; box-shadow: 0 0 75px rgba(252, 211, 77, 0.95); }
+            100% { opacity: 1; box-shadow: 0 0 80px rgba(252, 211, 77, 1), 0 0 150px rgba(251, 191, 36, 0.6); }
+        }
+
+        .lamp-glow {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(251, 191, 36, 0.4) 0%, rgba(251, 191, 36, 0.1) 40%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .lamp-glow.flash {
+            animation: glowFlash 2s ease-out forwards;
+        }
+
+        @keyframes glowFlash {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+            20% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+            40% { opacity: 0.9; transform: translateX(-50%) scale(1.1); }
+            60% { opacity: 1; transform: translateX(-50%) scale(1.15); }
+            80% { opacity: 0.95; transform: translateX(-50%) scale(1.1); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+        }
+
+        .rope-top {
+            position: absolute;
+            top: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 120px;
+            background: linear-gradient(180deg, #8b4513 0%, #a0522d 50%, #8b4513 100%);
+            border-radius: 4px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .rope-knot {
+            position: absolute;
+            top: 290px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: radial-gradient(circle at 30% 30%, #d97706 0%, #b45309 50%, #92400e 100%);
+            border-radius: 50%;
+            box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.4), inset -5px -5px 10px rgba(0, 0, 0, 0.3);
+            cursor: grab;
+            transition: all 0.3s ease;
+            z-index: 10;
+            touch-action: none;
+        }
+
+        .rope-knot::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 18px;
+            height: 18px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .rope-knot:active {
+            cursor: grabbing;
+        }
+
+        .rope-knot.dragging {
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.8), inset -5px -5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .rope-hint {
+            position: absolute;
+            top: 370px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            text-align: center;
+            animation: hintPulse 2s ease infinite;
+            width: 100%;
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .circle-guide {
+            position: absolute;
+            top: 265px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 230px;
+            height: 230px;
+            border: 3px dashed rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .circle-guide.visible {
+            opacity: 1;
+        }
+
+        .circle-guide.complete {
+            border-color: rgba(34, 197, 94, 0.8);
+            border-style: solid;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.6), inset 0 0 40px rgba(34, 197, 94, 0.3);
+        }
+
+        .drag-trail {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        .trail-dot {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.8) 0%, rgba(251, 191, 36, 0.2) 70%);
+            border-radius: 50%;
+            animation: trailFade 1s ease-out forwards;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        }
+
+        @keyframes trailFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.3); }
+        }
+
+        .intro-title {
+            position: absolute;
+            bottom: 80px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            animation: titleFadeIn 1s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes titleFadeIn {
+            to { opacity: 1; }
+        }
+
+        .progress-ring {
+            position: absolute;
+            top: 255px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            pointer-events: none;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 5;
+        }
+
+        .progress-ring .bg {
+            stroke: rgba(255, 255, 255, 0.15);
+        }
+
+        .progress-ring .progress {
+            stroke: rgba(34, 197, 94, 0.9);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 0.1s ease;
+            filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.8));
+        }
+
+        .galleryhub-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .galleryhub-logo svg {
+            width: 50px;
+            height: 50px;
+        }
+
+        .galleryhub-text {
+            font-size: 2rem;
+            font-weight: 800;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .galleryhub-text .gallery {
+            color: #1e3a8a;
+        }
+
+        .galleryhub-text .hub {
+            color: #10b981;
+        }
+
+        .letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(-30px);
+            animation: letterDrop 0.6s ease forwards;
+        }
+
+        @keyframes letterDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            60% {
+                transform: translateY(5px);
+            }
+            80% {
+                transform: translateY(-2px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1rem;
+            font-weight: 400;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            margin-top: 0.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .auth-page-container {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+            background: linear-gradient(135deg, #1e3a8a 0%, #ec4899 50%, #1e3a8a 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .auth-page-container.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: cardSlideIn 0.6s ease-out;
+        }
+
+        .auth-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .auth-card::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .auth-card::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .auth-header .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .auth-header h1 {
+            color: #1f2937;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        .form-group input:hover {
+            border-color: #9ca3af;
+        }
+
+        .form-group input.error {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            animation: inputShake 0.5s ease;
+        }
+
+        .form-group input.success {
+            border-color: #10b981;
+        }
+
+        @keyframes inputShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 500;
+        }
+
+        .error-message.show {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: errorFadeIn 0.3s ease;
+        }
+
+        @keyframes errorFadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-message svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(30, 58, 138, 0.3);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -1px rgba(30, 58, 138, 0.4);
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-submit.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-submit.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .auth-switch p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-switch a {
+            color: #1e3a8a;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .auth-switch a:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+        .global-error {
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            border: 1px solid #fecaca;
+            border-left: 4px solid #dc2626;
+            border-radius: 10px;
+            padding: 0.875rem 1rem;
+            margin-bottom: 1.25rem;
+            display: none;
+            animation: errorSlideDown 0.4s ease;
+        }
+
+        @keyframes errorSlideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .global-error.show {
+            display: block;
+        }
+
+        .global-error p {
+            color: #991b1b;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .global-error svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            padding-right: 2.75rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .input-wrapper input:focus + .input-icon,
+        .input-wrapper input:not(:placeholder-shown) + .input-icon {
+            color: #1e3a8a;
+        }
+
+        .input-wrapper input.error + .input-icon {
+            color: #dc2626;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .dashboard-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .dashboard-page.show {
+            display: flex;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        @keyframes pageFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: cardPopIn 0.6s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes cardPopIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            animation: successPop 0.6s ease;
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+
+        .dashboard-card h2 {
+            color: #064e3b;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .dashboard-card p {
+            color: #065f46;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .user-info {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #a7f3d0;
+        }
+
+        .user-info p {
+            color: #047857;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-info strong {
+            color: #065f46;
+            font-size: 1.125rem;
+        }
+
+        .btn-continue {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-continue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -1px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-logout {
+            margin-top: 0.75rem;
+            background: transparent;
+            color: #047857;
+            border: 2px solid #047857;
+        }
+
+        .btn-logout:hover {
+            background: #047857;
+            color: white;
+        }
+
+        .photo-gallery-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #7c3aed 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: 150;
+            overflow-y: auto;
+        }
+
+        .photo-gallery-page.show {
+            display: block;
+            animation: pageFadeIn 0.6s ease;
+        }
+
+        .gallery-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 50%, #7c3aed 100%);
+            background-size: 400% 400%;
+            gap: 1rem;
+        }
+
+        .gallery-header .logo {
+            justify-content: flex-start;
+        }
+
+        .gallery-back-btn {
+            padding: 0.625rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .gallery-back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .gallery-main {
+            padding: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        .upload-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .upload-section h2 {
+            color: #1f2937;
+            font-size: 1.375rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            text-align: center;
+        }
+
+        .upload-stats {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 0.875rem 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .stat-item .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-item .label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e1;
+            border-radius: 15px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(241, 245, 249, 0.5);
+        }
+
+        .upload-area:hover {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1rem;
+            color: #7c3aed;
+        }
+
+        .upload-area p {
+            color: #64748b;
+            font-size: 0.9375rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-area .highlight {
+            color: #7c3aed;
+            font-weight: 600;
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        .upload-progress-container {
+            display: none;
+            margin-top: 1.25rem;
+        }
+
+        .upload-progress-container.show {
+            display: block;
+        }
+
+        .upload-progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #7c3aed 0%, #a855f7 50%, #7c3aed 100%);
+            background-size: 200% 100%;
+            border-radius: 4px;
+            transition: width 0.1s ease;
+            animation: progressShine 1s ease infinite;
+        }
+
+        @keyframes progressShine {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .upload-progress-text {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .gallery-item {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: itemFadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes itemFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item img:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-item-info {
+            padding: 0.875rem;
+        }
+
+        .gallery-item-info p {
+            color: #64748b;
+            font-size: 0.8125rem;
+            margin-bottom: 0.625rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gallery-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .gallery-item-actions button {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px -2px rgba(239, 68, 68, 0.4);
+        }
+
+        .empty-gallery {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .empty-gallery svg {
+            width: 80px;
+            height: 80px;
+            color: #cbd5e1;
+            margin-bottom: 1.25rem;
+        }
+
+        .empty-gallery h3 {
+            color: #475569;
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-gallery p {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: modalFadeIn 0.3s ease;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: modalSlideIn 0.4s ease;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-card::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .modal-card::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 3px;
+        }
+
+        .modal-card::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .modal-close svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #1f2937;
+            font-size: 1.375rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-header p {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+
+        .password-strength-bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .password-strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .password-strength-fill.weak {
+            width: 33%;
+            background: #ef4444;
+        }
+
+        .password-strength-fill.medium {
+            width: 66%;
+            background: #f59e0b;
+        }
+
+        .password-strength-fill.strong {
+            width: 100%;
+            background: #10b981;
+        }
+
+        .password-strength-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+
+        .success-checkmark {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            animation: successPop 0.6s ease;
+        }
+
+        .success-checkmark svg {
+            width: 35px;
+            height: 35px;
+            color: white;
+        }
+
+        .notification-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 2000;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .notification-toast.show {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .notification-toast svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .notification-toast.error {
+            background: #ef4444;
+        }
+
+        .image-preview-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        .image-preview-modal.show {
+            display: flex;
+        }
+
+        .image-preview-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-preview-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-preview-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .image-preview-close svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            text-align: right;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .footer-wave-container {
+            display: inline-block;
+            animation: waveFloat 3s ease-in-out infinite;
+            pointer-events: auto;
+        }
+
+        .copyright {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            margin-bottom: 0.25rem;
+            display: block;
+            line-height: 1.4;
+        }
+
+        .creator-note {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.75rem;
+            font-weight: 400;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+            display: block;
+            line-height: 1.4;
+        }
+
+        .creator-note span {
+            color: rgba(255, 255, 255, 1);
+            font-weight: 600;
+        }
+
+        @keyframes waveFloat {
+            0%, 100% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 768px) {
+            .auth-card, .dashboard-card, .modal-card, .upload-section {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .auth-header h1, .dashboard-card h2 {
+                font-size: 1.5rem;
+            }
+
+            .gallery-header {
+                padding: 0.875rem 1rem;
+                flex-wrap: wrap;
+            }
+
+            .gallery-back-btn {
+                font-size: 0.75rem;
+                padding: 0.5rem 0.875rem;
+            }
+
+            footer {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .copyright, .creator-note {
+                font-size: 0.6875rem;
+            }
+
+            .rope-container {
+                width: 300px;
+                height: 480px;
+            }
+
+            .lamp-post {
+                height: 140px;
+            }
+
+            .rope-top {
+                top: 140px;
+                height: 100px;
+            }
+
+            .rope-knot {
+                top: 230px;
+            }
+
+            .rope-hint {
+                top: 290px;
+            }
+
+            .circle-guide, .progress-ring {
+                top: 210px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-stats {
+                gap: 0.75rem;
+            }
+
+            .stat-item {
+                min-width: 110px;
+                padding: 0.75rem 1rem;
+            }
+
+            .stat-item .number {
+                font-size: 1.375rem;
+            }
+
+            .galleryhub-text {
+                font-size: 1.375rem;
+            }
+
+            .notification-toast {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-card, .dashboard-card, .modal-card, .upload-section {
+                padding: 1.25rem 1rem;
+            }
+
+            .auth-header h1, .dashboard-card h2 {
+                font-size: 1.375rem;
+            }
+
+            .form-group input {
+                padding: 0.625rem 0.875rem;
+                font-size: 0.9375rem;
+            }
+
+            .btn-submit {
+                padding: 0.75rem;
+                font-size: 0.9375rem;
+            }
+
+            .auth-switch {
+                margin-top: 1rem;
+                padding-top: 1rem;
+            }
+
+            .auth-switch p {
+                font-size: 0.8125rem;
+            }
+
+            .auth-switch a {
+                font-size: 0.8125rem;
+            }
+
+            .gallery-header {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: stretch;
+            }
+
+            .gallery-back-btn {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .galleryhub-logo svg {
+                width: 40px;
+                height: 40px;
+            }
+
+            .galleryhub-text {
+                font-size: 1.25rem;
+            }
+
+            .rope-container {
+                width: 280px;
+                height: 450px;
+            }
+
+            .lamp-post {
+                height: 120px;
+            }
+
+            .rope-top {
+                top: 120px;
+                height: 90px;
+            }
+
+            .rope-knot {
+                top: 200px;
+                width: 45px;
+                height: 45px;
+            }
+
+            .rope-hint {
+                top: 260px;
+                font-size: 0.8125rem;
+            }
+
+            .circle-guide {
+                top: 190px;
+                width: 200px;
+                height: 200px;
+            }
+
+            .progress-ring {
+                top: 185px;
+                width: 220px;
+                height: 220px;
+            }
+
+            .progress-ring circle {
+                r: 105;
+            }
+
+            .intro-title {
+                bottom: 60px;
+            }
+
+            .intro-title .galleryhub-text {
+                font-size: 1.25rem;
+            }
+
+            .tagline {
+                font-size: 0.875rem;
+            }
+
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+
+            .upload-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .upload-area p {
+                font-size: 0.875rem;
+            }
+
+            .gallery-item img {
+                height: 160px;
+            }
+
+            .success-icon {
+                width: 70px;
+                height: 70px;
+            }
+
+            .success-icon svg {
+                width: 35px;
+                height: 35px;
+            }
+
+            .user-info {
+                padding: 1rem;
+            }
+
+            .user-info strong {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .auth-card {
+                padding: 1.5rem;
+                max-height: 95vh;
+            }
+
+            .form-group {
+                margin-bottom: 1rem;
+            }
+
+            .auth-header {
+                margin-bottom: 1rem;
+            }
+
+            .auth-header .logo-container {
+                margin-bottom: 0.75rem;
+            }
+
+            .galleryhub-logo svg {
+                width: 40px;
+                height: 40px;
+            }
+
+            .galleryhub-text {
+                font-size: 1.5rem;
+            }
+
+            .auth-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .intro-title {
+                bottom: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bubble-container" id="bubbleContainer"></div>
+
+    <div class="intro-page" id="introPage">
+        <svg class="water-ripple" style="top: 50%; left: 50%; animation-delay: 0s;"></svg>
+        <svg class="water-ripple" style="top: 50%; left: 50%; animation-delay: 1s;"></svg>
+        <svg class="water-ripple" style="top: 50%; left: 50%; animation-delay: 2s;"></svg>
+
+        <div class="rope-container" id="ropeContainer">
+            <div class="street-lamp">
+                <div class="lamp-head">
+                    <div class="lamp-bulb" id="lampBulb"></div>
+                </div>
+                <div class="lamp-post"></div>
+            </div>
+            <div class="lamp-glow" id="lampGlow"></div>
+            
+            <div class="rope-top" id="ropeTop"></div>
+            <div class="rope-knot" id="ropeKnot"></div>
+            
+            <svg class="progress-ring" viewBox="0 0 250 250">
+                <circle class="bg" cx="125" cy="125" r="120"/>
+                <circle class="progress" id="progressCircle" cx="125" cy="125" r="120" 
+                        stroke-dasharray="753.98" stroke-dashoffset="753.98"/>
+            </svg>
+            
+            <div class="circle-guide" id="circleGuide"></div>
+            <div class="drag-trail" id="dragTrail"></div>
+            
+            <p class="rope-hint">Drag the knot to form a circle</p>
+        </div>
+
+        <div class="intro-title" style="bottom: 100px; display: flex; flex-direction: column; align-items: center;">
+            <div class="galleryhub-logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="25" width="70" height="50" rx="8" fill="#1e3a8a"/>
+                    <rect x="25" y="18" width="50" height="12" rx="4" fill="#1e3a8a"/>
+                    <circle cx="50" cy="50" r="18" fill="#374151"/>
+                    <circle cx="50" cy="50" r="14" fill="#1e40af"/>
+                    <path d="M50 38 L42 52 L50 48 L58 52 Z" fill="#10b981"/>
+                    <path d="M50 38 L38 54 L50 50 L62 54 Z" fill="#059669"/>
+                    <circle cx="50" cy="42" r="5" fill="#fbbf24"/>
+                    <circle cx="50" cy="42" r="3" fill="#fcd34d"/>
+                    <circle cx="50" cy="50" r="20" stroke="#6b7280" stroke-width="3" fill="none"/>
+                    <rect x="68" y="28" width="8" height="6" rx="2" fill="#9ca3af"/>
+                </svg>
+                <div class="galleryhub-text">
+                    <span class="gallery">
+                        <span class="letter" style="animation-delay: 0.05s;">G</span>
+                        <span class="letter" style="animation-delay: 0.1s;">a</span>
+                        <span class="letter" style="animation-delay: 0.15s;">l</span>
+                        <span class="letter" style="animation-delay: 0.2s;">l</span>
+                        <span class="letter" style="animation-delay: 0.25s;">e</span>
+                        <span class="letter" style="animation-delay: 0.3s;">r</span>
+                        <span class="letter" style="animation-delay: 0.35s;">y</span>
+                    </span>
+                    <span class="hub">
+                        <span class="letter" style="animation-delay: 0.4s;">H</span>
+                        <span class="letter" style="animation-delay: 0.45s;">u</span>
+                        <span class="letter" style="animation-delay: 0.5s;">b</span>
+                    </span>
+                </div>
+            </div>
+            <p class="tagline">Store your photos without limits</p>
+        </div>
+    </div>
+
+    <div class="auth-page-container" id="registrationPage">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-container">
+                    <div class="galleryhub-logo" style="transform: scale(0.8);">
+                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="15" y="25" width="70" height="50" rx="8" fill="#1e3a8a"/>
+                            <rect x="25" y="18" width="50" height="12" rx="4" fill="#1e3a8a"/>
+                            <circle cx="50" cy="50" r="18" fill="#374151"/>
+                            <circle cx="50" cy="50" r="14" fill="#1e40af"/>
+                            <path d="M50 38 L42 52 L50 48 L58 52 Z" fill="#10b981"/>
+                            <path d="M50 38 L38 54 L50 50 L62 54 Z" fill="#059669"/>
+                            <circle cx="50" cy="42" r="5" fill="#fbbf24"/>
+                            <circle cx="50" cy="42" r="3" fill="#fcd34d"/>
+                            <circle cx="50" cy="50" r="20" stroke="#6b7280" stroke-width="3" fill="none"/>
+                            <rect x="68" y="28" width="8" height="6" rx="2" fill="#9ca3af"/>
+                        </svg>
+                        <div class="galleryhub-text" style="font-size: 1.5rem;">
+                            <span class="gallery">
+                                <span class="letter" style="animation-delay: 0.05s;">G</span>
+                                <span class="letter" style="animation-delay: 0.1s;">a</span>
+                                <span class="letter" style="animation-delay: 0.15s;">l</span>
+                                <span class="letter" style="animation-delay: 0.2s;">l</span>
+                                <span class="letter" style="animation-delay: 0.25s;">e</span>
+                                <span class="letter" style="animation-delay: 0.3s;">r</span>
+                                <span class="letter" style="animation-delay: 0.35s;">y</span>
+                            </span>
+                            <span class="hub">
+                                <span class="letter" style="animation-delay: 0.4s;">H</span>
+                                <span class="letter" style="animation-delay: 0.45s;">u</span>
+                                <span class="letter" style="animation-delay: 0.5s;">b</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <h1>Create Account</h1>
+                <p>Register to get started</p>
+            </div>
+
+            <div class="global-error" id="regGlobalError" role="alert">
+                <p>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="regGlobalErrorText">Registration failed. Please try again.</span>
+                </p>
+            </div>
+
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="regName" placeholder="Enter your full name" autocomplete="name"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="regNameError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Please enter your name</span>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="regPassword" placeholder="Create a password" autocomplete="new-password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar">
+                            <div class="password-strength-fill" id="regStrengthBar"></div>
+                        </div>
+                        <p class="password-strength-text" id="regStrengthText">Password strength</p>
+                    </div>
+                    <p class="error-message" id="regPasswordError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Password must be at least 6 characters</span>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="regConfirmPassword" placeholder="Confirm your password" autocomplete="new-password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="regConfirmError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Passwords do not match</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-submit" id="regSubmitBtn">Create Account</button>
+            </form>
+
+            <div class="auth-switch">
+                <p>Already have an account?</p>
+                <a id="goToLogin">Sign In instead</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-page-container" id="loginPage">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-container">
+                    <div class="galleryhub-logo" style="transform: scale(0.8);">
+                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="15" y="25" width="70" height="50" rx="8" fill="#1e3a8a"/>
+                            <rect x="25" y="18" width="50" height="12" rx="4" fill="#1e3a8a"/>
+                            <circle cx="50" cy="50" r="18" fill="#374151"/>
+                            <circle cx="50" cy="50" r="14" fill="#1e40af"/>
+                            <path d="M50 38 L42 52 L50 48 L58 52 Z" fill="#10b981"/>
+                            <path d="M50 38 L38 54 L50 50 L62 54 Z" fill="#059669"/>
+                            <circle cx="50" cy="42" r="5" fill="#fbbf24"/>
+                            <circle cx="50" cy="42" r="3" fill="#fcd34d"/>
+                            <circle cx="50" cy="50" r="20" stroke="#6b7280" stroke-width="3" fill="none"/>
+                            <rect x="68" y="28" width="8" height="6" rx="2" fill="#9ca3af"/>
+                        </svg>
+                        <div class="galleryhub-text" style="font-size: 1.5rem;">
+                            <span class="gallery">
+                                <span class="letter" style="animation-delay: 0.05s;">G</span>
+                                <span class="letter" style="animation-delay: 0.1s;">a</span>
+                                <span class="letter" style="animation-delay: 0.15s;">l</span>
+                                <span class="letter" style="animation-delay: 0.2s;">l</span>
+                                <span class="letter" style="animation-delay: 0.25s;">e</span>
+                                <span class="letter" style="animation-delay: 0.3s;">r</span>
+                                <span class="letter" style="animation-delay: 0.35s;">y</span>
+                            </span>
+                            <span class="hub">
+                                <span class="letter" style="animation-delay: 0.4s;">H</span>
+                                <span class="letter" style="animation-delay: 0.45s;">u</span>
+                                <span class="letter" style="animation-delay: 0.5s;">b</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Sign in to your account</p>
+            </div>
+
+            <div class="global-error" id="loginGlobalError" role="alert">
+                <p>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="loginGlobalErrorText">Invalid credentials. Please try again.</span>
+                </p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginName">Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="loginName" placeholder="Enter your name" autocomplete="username"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="loginNameError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Please enter your name</span>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="loginPasswordError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Please enter your password</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-submit" id="loginSubmitBtn">Sign In</button>
+            </form>
+
+            <div class="auth-switch">
+                <p>Don't have an account?</p>
+                <a id="goToRegistration">Register instead</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-page" id="dashboardPage">
+        <header style="padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: center; z-index: 10;">
+            <div class="galleryhub-logo" style="color: white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 45px; height: 45px;">
+                    <rect x="15" y="25" width="70" height="50" rx="8" fill="#1e3a8a"/>
+                    <rect x="25" y="18" width="50" height="12" rx="4" fill="#1e3a8a"/>
+                    <circle cx="50" cy="50" r="18" fill="#374151"/>
+                    <circle cx="50" cy="50" r="14" fill="#1e40af"/>
+                    <path d="M50 38 L42 52 L50 48 L58 52 Z" fill="#10b981"/>
+                    <path d="M50 38 L38 54 L50 50 L62 54 Z" fill="#059669"/>
+                    <circle cx="50" cy="42" r="5" fill="#fbbf24"/>
+                    <circle cx="50" cy="42" r="3" fill="#fcd34d"/>
+                    <circle cx="50" cy="50" r="20" stroke="#6b7280" stroke-width="3" fill="none"/>
+                    <rect x="68" y="28" width="8" height="6" rx="2" fill="#9ca3af"/>
+                </svg>
+                <div class="galleryhub-text" style="font-size: 1.5rem;">
+                    <span class="gallery" style="color: #1e3a8a;">Gallery</span>
+                    <span class="hub" style="color: #10b981;">Hub</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-card">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+            <h2>Login Successful!</h2>
+            <p>Welcome to your dashboard</p>
+            
+            <div class="user-info">
+                <p>Logged in as</p>
+                <strong id="loggedInUser">User</strong>
+            </div>
+
+            <button class="btn-continue" id="btnContinue">Continue to Photo Gallery</button>
+            <button class="btn-continue" id="btnChangePassword" style="margin-top: 0.75rem; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);">Change Password</button>
+            <button class="btn-continue btn-logout" id="btnLogout">Sign Out</button>
+        </div>
+
+        <footer>
+            <div class="footer-wave-container">
+                <p class="copyright">© 2026 GalleryHub. All rights reserved.</p>
+                <p class="creator-note">Webpage made by <span>Farhana</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="photo-gallery-page" id="photoGalleryPage">
+        <div class="gallery-header">
+            <div class="galleryhub-logo" style="color: white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 45px; height: 45px;">
+                    <rect x="15" y="25" width="70" height="50" rx="8" fill="#1e3a8a"/>
+                    <rect x="25" y="18" width="50" height="12" rx="4" fill="#1e3a8a"/>
+                    <circle cx="50" cy="50" r="18" fill="#374151"/>
+                    <circle cx="50" cy="50" r="14" fill="#1e40af"/>
+                    <path d="M50 38 L42 52 L50 48 L58 52 Z" fill="#10b981"/>
+                    <path d="M50 38 L38 54 L50 50 L62 54 Z" fill="#059669"/>
+                    <circle cx="50" cy="42" r="5" fill="#fbbf24"/>
+                    <circle cx="50" cy="42" r="3" fill="#fcd34d"/>
+                    <circle cx="50" cy="50" r="20" stroke="#6b7280" stroke-width="3" fill="none"/>
+                    <rect x="68" y="28" width="8" height="6" rx="2" fill="#9ca3af"/>
+                </svg>
+                <div class="galleryhub-text" style="font-size: 1.5rem;">
+                    <span class="gallery" style="color: #1e3a8a;">Gallery</span>
+                    <span class="hub" style="color: #10b981;">Hub</span>
+                </div>
+            </div>
+            <button class="gallery-back-btn" id="galleryBackBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                Back to Dashboard
+            </button>
+        </div>
+
+        <div class="gallery-main">
+            <div class="upload-section">
+                <h2>📸 Upload Your Photos</h2>
+                
+                <div class="upload-stats">
+                    <div class="stat-item">
+                        <span class="number" id="totalPhotos">0</span>
+                        <span class="label">Total Photos</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number" id="storageUsed">0 MB</span>
+                        <span class="label">Storage Used</span>
+                    </div>
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <p>Drag & drop images here or <span class="highlight">click to browse</span></p>
+                    <p style="font-size: 0.75rem; color: #94a3b8;">Supports: JPG, PNG, GIF, WebP • Unlimited storage up to 1,00,000 photos</p>
+                    <input type="file" id="uploadInput" class="upload-input" accept="image/*" multiple/>
+                </div>
+
+                <div class="upload-progress-container" id="uploadProgressContainer">
+                    <div class="upload-progress-bar">
+                        <div class="upload-progress-fill" id="uploadProgressFill"></div>
+                    </div>
+                    <p class="upload-progress-text" id="uploadProgressText">Uploading photos...</p>
+                </div>
+            </div>
+
+            <div id="galleryContent">
+                <div class="empty-gallery" id="emptyGallery">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <h3>No photos yet</h3>
+                    <p>Upload your first photo to get started</p>
+                </div>
+                <div class="gallery-grid" id="galleryGrid"></div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-wave-container">
+                <p class="copyright">© 2026 GalleryHub. All rights reserved.</p>
+                <p class="creator-note">Webpage made by <span>Farhana</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="changePasswordModal">
+        <div class="modal-card">
+            <button class="modal-close" id="changePasswordModalClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="modal-header">
+                <div class="modal-icon" style="width: 80px; height: 80px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 40px; height: 40px; color: white;">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <h2>Change Password</h2>
+                <p>Set a new password for your account</p>
+            </div>
+
+            <div class="global-error" id="changePwdGlobalError" role="alert">
+                <p>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="changePwdGlobalErrorText">Error changing password.</span>
+                </p>
+            </div>
+
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="currentPassword" placeholder="Enter current password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="currentPasswordError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Please enter your current password</span>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="newPassword" placeholder="Enter new password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar">
+                            <div class="password-strength-fill" id="changeStrengthBar"></div>
+                        </div>
+                        <p class="password-strength-text" id="changeStrengthText">Password strength</p>
+                    </div>
+                    <p class="error-message" id="newPasswordError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Password must be at least 6 characters</span>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmNewPassword" placeholder="Confirm new password"/>
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </div>
+                    <p class="error-message" id="confirmNewPasswordError">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <span>Passwords do not match</span>
+                    </p>
+                </div>
+
+                <button type="submit" class="btn-submit" id="changePasswordSubmitBtn" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);">Change Password</button>
+            </form>
+
+            <div id="changePasswordSuccess" class="hidden" style="text-align: center;">
+                <div class="success-checkmark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </div>
+                <h3 style="color: #065f46; font-size: 1.5rem; margin-bottom: 0.5rem;">Password Changed!</h3>
+                <p style="color: #047857;">Your password has been updated successfully.</p>
+                <button type="button" class="btn-submit" id="closeChangePasswordSuccess" style="margin-top: 1.5rem;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-preview-modal" id="imagePreviewModal">
+        <button class="image-preview-close" id="imagePreviewClose">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+        <img id="previewImage" src="" alt="Preview"/>
+    </div>
+
+    <div class="notification-toast" id="notificationToast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="notificationText">Success!</span>
+    </div>
+
+    <script>
+        document.title = 'GalleryHub';
+
+        let registeredUser = {
+            name: localStorage.getItem('registeredUserName') || '',
+            password: localStorage.getItem('registeredUserPassword') || ''
+        };
+
+        const introPage = document.getElementById('introPage');
+        const registrationPage = document.getElementById('registrationPage');
+        const loginPage = document.getElementById('loginPage');
+        const ropeKnot = document.getElementById('ropeKnot');
+        const ropeTop = document.getElementById('ropeTop');
+        const ropeContainer = document.getElementById('ropeContainer');
+        const circleGuide = document.getElementById('circleGuide');
+        const dragTrail = document.getElementById('dragTrail');
+        const progressCircle = document.getElementById('progressCircle');
+        const lampBulb = document.getElementById('lampBulb');
+        const lampGlow = document.getElementById('lampGlow');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        const notificationToast = document.getElementById('notificationToast');
+        const notificationText = document.getElementById('notificationText');
+
+        let isDragging = false;
+        let totalDragDistance = 0;
+        let lastAngle = null;
+        let circleCompleted = false;
+        
+        const circleRadius = 115;
+        const circleCenterX = 200;
+        const circleCenterY = 265;
+        const circumference = 2 * Math.PI * circleRadius;
+
+        function createBubbles() {
+            const bubbleCount = 25;
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 60 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = (Math.random() * 100) + '%';
+                bubble.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                bubble.style.animationDelay = (Math.random() * 5) + 's';
+                bubbleContainer.appendChild(bubble);
+            }
+        }
+
+        function showNotification(message, isError = false) {
+            notificationText.textContent = message;
+            notificationToast.className = 'notification-toast show' + (isError ? ' error' : '');
+            setTimeout(() => {
+                notificationToast.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateProgress(distance) {
+            const progress = Math.min(distance / circumference, 1);
+            const circumference_px = 753.98;
+            const offset = circumference_px * (1 - progress);
+            progressCircle.style.strokeDashoffset = offset;
+            
+            if (progress >= 1 && !circleCompleted) {
+                completeCircle();
+            }
+        }
+
+        function completeCircle() {
+            if (circleCompleted) return;
+            circleCompleted = true;
+            
+            lampBulb.classList.add('flash');
+            lampGlow.classList.add('flash');
+            circleGuide.classList.add('complete');
+            
+            ropeKnot.style.background = 'radial-gradient(circle at 30% 30%, #22c55e 0%, #16a34a 50%, #15803d 100%)';
+            ropeKnot.style.boxShadow = '0 0 50px rgba(34, 197, 94, 0.8), inset -5px -5px 10px rgba(0, 0, 0, 0.3)';
+            ropeTop.style.background = 'linear-gradient(180deg, #22c55e 0%, #16a34a 50%, #22c55e 100%)';
+            
+            showNotification('Circle completed! Opening registration...');
+            
+            setTimeout(() => {
+                introPage.classList.add('hidden');
+                
+                if (registeredUser.name && registeredUser.password) {
+                    loginPage.classList.add('visible');
+                } else {
+                    registrationPage.classList.add('visible');
+                }
+            }, 2000);
+        }
+
+        function resetRope() {
+            ropeKnot.style.left = '50%';
+            ropeKnot.style.top = '290px';
+            ropeKnot.style.transform = 'translateX(-50%)';
+            ropeKnot.style.background = '';
+            ropeKnot.style.boxShadow = '';
+            ropeTop.style.background = '';
+            circleGuide.classList.remove('visible', 'complete');
+            totalDragDistance = 0;
+            lastAngle = null;
+            circleCompleted = false;
+            progressCircle.style.strokeDashoffset = '753.98';
+        }
+
+        function getAngle(x, y) {
+            const dx = x - circleCenterX;
+            const dy = y - circleCenterY;
+            return Math.atan2(dy, dx);
+        }
+
+        function getPosition(e) {
+            const rect = ropeContainer.getBoundingClientRect();
+            let clientX, clientY;
+            
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function addTrailDot(x, y) {
+            const dot = document.createElement('div');
+            dot.className = 'trail-dot';
+            dot.style.left = x + 'px';
+            dot.style.top = y + 'px';
+            dragTrail.appendChild(dot);
+            
+            setTimeout(() => {
+                dot.remove();
+            }, 1000);
+        }
+
+        function startDrag(e) {
+            if (circleCompleted) return;
+            e.preventDefault();
+            isDragging = true;
+            ropeKnot.classList.add('dragging');
+            
+            const pos = getPosition(e);
+            lastAngle = getAngle(pos.x, pos.y);
+            
+            circleGuide.classList.add('visible');
+        }
+
+        function moveDrag(e) {
+            if (!isDragging || circleCompleted) return;
+            e.preventDefault();
+            
+            const pos = getPosition(e);
+            const currentAngle = getAngle(pos.x, pos.y);
+            
+            const dx = pos.x - circleCenterX;
+            const dy = pos.y - circleCenterY;
+            const distanceFromCenter = Math.sqrt(dx * dx + dy * dy);
+            
+            const constrainedX = circleCenterX + Math.cos(currentAngle) * circleRadius;
+            const constrainedY = circleCenterY + Math.sin(currentAngle) * circleRadius;
+            
+            ropeKnot.style.left = constrainedX + 'px';
+            ropeKnot.style.top = constrainedY + 'px';
+            ropeKnot.style.transform = 'translate(-50%, -50%)';
+            
+            ropeTop.style.left = constrainedX + 'px';
+            ropeTop.style.height = constrainedY + 'px';
+            
+            addTrailDot(constrainedX, constrainedY);
+            
+            if (lastAngle !== null) {
+                let angleDiff = currentAngle - lastAngle;
+                
+                if (angleDiff > Math.PI) angleDiff -= 2 * Math.PI;
+                if (angleDiff < -Math.PI) angleDiff += 2 * Math.PI;
+                
+                if (angleDiff > 0) {
+                    const arcLength = angleDiff * circleRadius;
+                    totalDragDistance += arcLength;
+                    updateProgress(totalDragDistance);
+                }
+            }
+            
+            lastAngle = currentAngle;
+        }
+
+        function endDrag(e) {
+            if (!isDragging) return;
+            
+            isDragging = false;
+            ropeKnot.classList.remove('dragging');
+            
+            if (totalDragDistance < circumference * 0.9 && !circleCompleted) {
+                resetRope();
+            }
+        }
+
+        ropeKnot.addEventListener('mousedown', startDrag);
+        ropeKnot.addEventListener('touchstart', startDrag, { passive: false });
+
+        document.addEventListener('mousemove', moveDrag);
+        document.addEventListener('touchmove', moveDrag, { passive: false });
+
+        document.addEventListener('mouseup', endDrag);
+        document.addEventListener('touchend', endDrag);
+
+        const registrationForm = document.getElementById('registrationForm');
+        const loginForm = document.getElementById('loginForm');
+        const regName = document.getElementById('regName');
+        const regPassword = document.getElementById('regPassword');
+        const regConfirmPassword = document.getElementById('regConfirmPassword');
+        const loginName = document.getElementById('loginName');
+        const loginPassword = document.getElementById('loginPassword');
+        const goToLogin = document.getElementById('goToLogin');
+        const goToRegistration = document.getElementById('goToRegistration');
+
+        function checkPasswordStrength(pwd) {
+            let strength = 0;
+            if (pwd.length >= 6) strength++;
+            if (pwd.length >= 10) strength++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) strength++;
+            if (/\d/.test(pwd)) strength++;
+            if (/[^a-zA-Z0-9]/.test(pwd)) strength++;
+            if (strength <= 2) return 'weak';
+            if (strength <= 3) return 'medium';
+            return 'strong';
+        }
+
+        function updatePasswordStrength(pwd, barEl, textEl) {
+            const strength = checkPasswordStrength(pwd);
+            barEl.className = 'password-strength-fill ' + strength;
+            const labels = {
+                'weak': 'Weak - Use at least 6 characters',
+                'medium': 'Medium - Add numbers or symbols',
+                'strong': 'Strong - Great password!'
+            };
+            textEl.textContent = labels[strength];
+        }
+
+        function validateField(input, errorEl) {
+            const value = input.value.trim();
+            if (!value) {
+                input.classList.add('error');
+                errorEl.classList.add('show');
+                return false;
+            }
+            input.classList.remove('error');
+            errorEl.classList.remove('show');
+            return true;
+        }
+
+        function hideError(errorEl) {
+            errorEl.classList.remove('show');
+        }
+
+        function showError(errorEl, errorTextEl, message) {
+            errorTextEl.textContent = message;
+            errorEl.classList.add('show');
+            setTimeout(() => hideError(errorEl), 5000);
+        }
+
+        function showRegistration() {
+            loginPage.classList.remove('visible');
+            registrationPage.classList.add('visible');
+        }
+
+        function showLogin() {
+            registrationPage.classList.remove('visible');
+            loginPage.classList.add('visible');
+        }
+
+        goToLogin.addEventListener('click', showLogin);
+        goToRegistration.addEventListener('click', showRegistration);
+
+        registrationForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameValid = validateField(regName, document.getElementById('regNameError'));
+            const passValid = regPassword.value.trim().length >= 6;
+            const confirmValid = regPassword.value === regConfirmPassword.value && regPassword.value.trim().length > 0;
+
+            if (!nameValid) { regName.focus(); return; }
+            if (!passValid) { 
+                document.getElementById('regPasswordError').classList.add('show');
+                regPassword.focus(); 
+                return; 
+            }
+            if (!confirmValid) { 
+                document.getElementById('regConfirmError').classList.add('show');
+                regConfirmPassword.focus(); 
+                return; 
+            }
+
+            const btn = document.getElementById('regSubmitBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                registeredUser.name = regName.value.trim();
+                registeredUser.password = regPassword.value.trim();
+                localStorage.setItem('registeredUserName', registeredUser.name);
+                localStorage.setItem('registeredUserPassword', registeredUser.password);
+
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                showNotification('Account created! Please sign in.');
+                showLogin();
+                registrationForm.reset();
+            }, 1500);
+        });
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nameValid = validateField(loginName, document.getElementById('loginNameError'));
+            const passValid = validateField(loginPassword, document.getElementById('loginPasswordError'));
+
+            if (!nameValid) { loginName.focus(); return; }
+            if (!passValid) { loginPassword.focus(); return; }
+
+            const btn = document.getElementById('loginSubmitBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                if (!registeredUser.name || !registeredUser.password) {
+                    showError(document.getElementById('loginGlobalError'), 
+                             document.getElementById('loginGlobalErrorText'),
+                             'No account found. Please register first.');
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (loginName.value.trim() === registeredUser.name && 
+                    loginPassword.value.trim() === registeredUser.password) {
+                    
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                    
+                    document.getElementById('loggedInUser').textContent = registeredUser.name;
+                    localStorage.setItem('isLoggedIn', 'true');
+                    
+                    loginPage.classList.remove('visible');
+                    document.getElementById('dashboardPage').classList.add('show');
+                    showNotification('Login successful! Welcome back!');
+                } else {
+                    showError(document.getElementById('loginGlobalError'), 
+                             document.getElementById('loginGlobalErrorText'),
+                             'Invalid credentials. Please try again.');
+                    loginPassword.value = '';
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                }
+            }, 1200);
+        });
+
+        regPassword.addEventListener('input', function() {
+            updatePasswordStrength(this.value, 
+                document.getElementById('regStrengthBar'),
+                document.getElementById('regStrengthText'));
+        });
+
+        const dashboardPage = document.getElementById('dashboardPage');
+        const photoGalleryPage = document.getElementById('photoGalleryPage');
+        const btnContinue = document.getElementById('btnContinue');
+        const btnLogout = document.getElementById('btnLogout');
+        const btnChangePassword = document.getElementById('btnChangePassword');
+        const galleryBackBtn = document.getElementById('galleryBackBtn');
+
+        btnContinue.addEventListener('click', function() {
+            photoGalleryPage.classList.add('show');
+            loadGallery();
+            showNotification('Opening Photo Gallery...');
+        });
+
+        btnLogout.addEventListener('click', function() {
+            localStorage.removeItem('isLoggedIn');
+            dashboardPage.classList.remove('show');
+            photoGalleryPage.classList.remove('show');
+            loginForm.reset();
+            showLogin();
+            showNotification('Successfully logged out');
+        });
+
+        const changePasswordModal = document.getElementById('changePasswordModal');
+        const changePasswordForm = document.getElementById('changePasswordForm');
+
+        btnChangePassword.addEventListener('click', function() {
+            changePasswordModal.classList.add('show');
+            document.getElementById('changePasswordSuccess').classList.add('hidden');
+            changePasswordForm.classList.remove('hidden');
+            changePasswordForm.reset();
+        });
+
+        document.getElementById('changePasswordModalClose').addEventListener('click', function() {
+            changePasswordModal.classList.remove('show');
+        });
+
+        document.getElementById('closeChangePasswordSuccess').addEventListener('click', function() {
+            changePasswordModal.classList.remove('show');
+        });
+
+        changePasswordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPwd = document.getElementById('currentPassword').value.trim();
+            const newPwd = document.getElementById('newPassword').value.trim();
+            const confirmPwd = document.getElementById('confirmNewPassword').value.trim();
+
+            if (currentPwd !== registeredUser.password) {
+                showError(document.getElementById('changePwdGlobalError'),
+                         document.getElementById('changePwdGlobalErrorText'),
+                         'Current password is incorrect.');
+                return;
+            }
+
+            if (newPwd.length < 6) {
+                document.getElementById('newPasswordError').classList.add('show');
+                return;
+            }
+
+            if (newPwd !== confirmPwd) {
+                document.getElementById('confirmNewPasswordError').classList.add('show');
+                return;
+            }
+
+            const btn = document.getElementById('changePasswordSubmitBtn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                registeredUser.password = newPwd;
+                localStorage.setItem('registeredUserPassword', newPwd);
+                
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                changePasswordForm.classList.add('hidden');
+                document.getElementById('changePasswordSuccess').classList.remove('hidden');
+                showNotification('Password changed successfully!');
+            }, 1500);
+        });
+
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadInput = document.getElementById('uploadInput');
+        const galleryGrid = document.getElementById('galleryGrid');
+        const emptyGallery = document.getElementById('emptyGallery');
+        const totalPhotosEl = document.getElementById('totalPhotos');
+        const storageUsedEl = document.getElementById('storageUsed');
+        const uploadProgressContainer = document.getElementById('uploadProgressContainer');
+        const uploadProgressFill = document.getElementById('uploadProgressFill');
+        const uploadProgressText = document.getElementById('uploadProgressText');
+
+        function getStoredPhotos() {
+            const photos = localStorage.getItem('userPhotos');
+            return photos ? JSON.parse(photos) : [];
+        }
+
+        function savePhotos(photos) {
+            try {
+                localStorage.setItem('userPhotos', JSON.stringify(photos));
+                return true;
+            } catch (e) {
+                showNotification('Storage full!', true);
+                return false;
+            }
+        }
+
+        function calculateStorageSize(photos) {
+            let totalSize = 0;
+            photos.forEach(photo => {
+                if (photo.data) totalSize += photo.data.length;
+            });
+            return (totalSize / (1024 * 1024)).toFixed(2);
+        }
+
+        function updateStats() {
+            const photos = getStoredPhotos();
+            totalPhotosEl.textContent = photos.length.toLocaleString();
+            storageUsedEl.textContent = calculateStorageSize(photos) + ' MB';
+        }
+
+        function loadGallery() {
+            const photos = getStoredPhotos();
+            updateStats();
+            
+            if (photos.length === 0) {
+                emptyGallery.style.display = 'block';
+                galleryGrid.innerHTML = '';
+            } else {
+                emptyGallery.style.display = 'none';
+                renderGallery(photos);
+            }
+        }
+
+        function renderGallery(photos) {
+            galleryGrid.innerHTML = '';
+            photos.forEach((photo, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.style.animationDelay = (index * 0.05) + 's';
+                item.innerHTML = `
+                    <img src="${photo.data}" alt="${photo.name}" onclick="openImagePreview('${photo.data}')"/>
+                    <div class="gallery-item-info">
+                        <p>${photo.name}</p>
+                        <div class="gallery-item-actions">
+                            <button class="btn-download" onclick="downloadPhoto(${index})">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                Download
+                            </button>
+                            <button class="btn-delete" onclick="deletePhoto(${index})">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                galleryGrid.appendChild(item);
+            });
+        }
+
+        function handleFileUpload(files) {
+            if (files.length === 0) return;
+            
+            uploadProgressContainer.classList.add('show');
+            uploadProgressFill.style.width = '0%';
+            
+            const photos = getStoredPhotos();
+            let processed = 0;
+
+            const progressInterval = setInterval(() => {
+                processed++;
+                const progress = Math.min((processed / files.length) * 100, 95);
+                uploadProgressFill.style.width = progress + '%';
+                uploadProgressText.textContent = `Uploading ${processed} of ${files.length}...`;
+            }, 2000 / files.length);
+
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    photos.push({
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        data: e.target.result,
+                        date: new Date().toISOString()
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+
+            setTimeout(() => {
+                clearInterval(progressInterval);
+                uploadProgressFill.style.width = '100%';
+                
+                if (savePhotos(photos)) {
+                    setTimeout(() => {
+                        uploadProgressContainer.classList.remove('show');
+                        loadGallery();
+                        showNotification(`${files.length} photo(s) uploaded!`);
+                    }, 500);
+                }
+            }, 2000);
+        }
+
+        window.downloadPhoto = function(index) {
+            const photos = getStoredPhotos();
+            if (photos[index]) {
+                const link = document.createElement('a');
+                link.href = photos[index].data;
+                link.download = photos[index].name || 'photo.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showNotification('Photo downloaded!');
+            }
+        };
+
+        window.deletePhoto = function(index) {
+            if (!confirm('Delete this photo?')) return;
+            const photos = getStoredPhotos();
+            photos.splice(index, 1);
+            savePhotos(photos);
+            loadGallery();
+            showNotification('Photo deleted!');
+        };
+
+        window.openImagePreview = function(src) {
+            document.getElementById('previewImage').src = src;
+            document.getElementById('imagePreviewModal').classList.add('show');
+        };
+
+        document.getElementById('imagePreviewClose').addEventListener('click', function() {
+            document.getElementById('imagePreviewModal').classList.remove('show');
+        });
+
+        uploadArea.addEventListener('click', () => uploadInput.click());
+        uploadInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFileUpload(e.target.files);
+            uploadInput.value = '';
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFileUpload(e.dataTransfer.files);
+        });
+
+        galleryBackBtn.addEventListener('click', function() {
+            photoGalleryPage.classList.remove('show');
+            showNotification('Back to Dashboard');
+        });
+
+        window.addEventListener('load', function() {
+            const storedName = localStorage.getItem('registeredUserName');
+            const storedPwd = localStorage.getItem('registeredUserPassword');
+            if (storedName) registeredUser.name = storedName;
+            if (storedPwd) registeredUser.password = storedPwd;
+            
+            introPage.classList.remove('hidden');
+            registrationPage.classList.remove('visible');
+            loginPage.classList.remove('visible');
+            dashboardPage.classList.remove('show');
+            photoGalleryPage.classList.remove('show');
+            
+            localStorage.removeItem('isLoggedIn');
+        });
+
+        createBubbles();
+    </script>
+</body>
+</html>
+
